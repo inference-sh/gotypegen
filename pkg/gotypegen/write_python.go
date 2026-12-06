@@ -12,7 +12,7 @@ import (
 	"golang.org/x/tools/go/packages"
 )
 
-var validPyNameRegexp = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
+var validPyNameRegexp = regexp.MustCompile(`\A[a-zA-Z_][a-zA-Z0-9_]*\z`)
 
 // enumMemberInfo stores the Python enum type and member name for a Go const
 type enumMemberInfo struct {
@@ -491,9 +491,9 @@ func (g *PackageGenerator) writePyTypedDict(s *strings.Builder, name string, st 
 				s.WriteString(zv)
 				s.WriteString(", ")
 			}
-			s.WriteString("alias=\"")
-			s.WriteString(f.jsonName)
-			s.WriteString("\")")
+			s.WriteString("alias=")
+			s.WriteString(quoteString(f.jsonName, '"'))
+			s.WriteString(")")
 		} else {
 			s.WriteString(f.pyType)
 			if pydantic {
@@ -553,9 +553,9 @@ func (g *PackageGenerator) writePyFunctionalTypedDict(s *strings.Builder, name s
 			s.WriteString(strings.ReplaceAll(f.doc, "\n", "\n    # "))
 			s.WriteString("\n")
 		}
-		s.WriteString("    '")
-		s.WriteString(f.jsonName)
-		s.WriteString("': '")
+		s.WriteString("    ")
+		s.WriteString(quoteString(f.jsonName, '\''))
+		s.WriteString(": '")
 		s.WriteString(f.pyType)
 		s.WriteString("',\n")
 	}
@@ -688,9 +688,9 @@ func (g *PackageGenerator) writePyFieldTags(s *strings.Builder, typeName string,
 			continue
 		}
 		s.WriteString(indent)
-		s.WriteString("    \"")
-		s.WriteString(f.jsonName)
-		s.WriteString("\": {")
+		s.WriteString("    ")
+		s.WriteString(quoteString(f.jsonName, '"'))
+		s.WriteString(": {")
 		first := true
 		for _, tagKey := range g.conf.FieldTags {
 			val, ok := f.tags[tagKey]
@@ -700,10 +700,9 @@ func (g *PackageGenerator) writePyFieldTags(s *strings.Builder, typeName string,
 			if !first {
 				s.WriteString(", ")
 			}
-			s.WriteString("\"")
-			s.WriteString(tagKey)
-			s.WriteString("\": ")
-			s.WriteString(quoteTagValue(val))
+			s.WriteString(quoteString(tagKey, '"'))
+			s.WriteString(": ")
+			s.WriteString(quoteString(val, '"'))
 			first = false
 		}
 		s.WriteString("},\n")

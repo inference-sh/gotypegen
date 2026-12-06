@@ -385,7 +385,7 @@ func (g *PackageGenerator) writeTsFieldTags(s *strings.Builder, typeName string,
 	s.WriteString("_fieldTags = {\n")
 	for _, e := range entries {
 		s.WriteString(g.conf.Indent)
-		s.WriteString(e.jsonName)
+		s.WriteString(tsKey(e.jsonName))
 		s.WriteString(": {")
 		first := true
 		for _, tagKey := range g.conf.FieldTags {
@@ -396,9 +396,9 @@ func (g *PackageGenerator) writeTsFieldTags(s *strings.Builder, typeName string,
 			if !first {
 				s.WriteString(", ")
 			}
-			s.WriteString(tagKey)
+			s.WriteString(tsKey(tagKey))
 			s.WriteString(": ")
-			s.WriteString(quoteTagValue(val))
+			s.WriteString(quoteString(val, '"'))
 			first = false
 		}
 		s.WriteString("},\n")

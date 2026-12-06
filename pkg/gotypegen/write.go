@@ -12,7 +12,7 @@ import (
 	"github.com/fatih/structtag"
 )
 
-var validJSNameRegexp = regexp.MustCompile(`(?m)^[\pL_][\pL\pN_]*$`)
+var validJSNameRegexp = regexp.MustCompile(`\A[\pL_][\pL\pN_]*\z`)
 var backquoteEscapeRegexp = regexp.MustCompile(`([$\\])`)
 var octalPrefixRegexp = regexp.MustCompile(`^0[0-7]`)
 var unicode8Regexp = regexp.MustCompile(`\\\\|\\U[\da-fA-F]{8}`)
@@ -354,17 +354,10 @@ func (g *PackageGenerator) writeStructFields(s *strings.Builder, fields []*ast.F
 		}
 
 		g.writeIndent(s, depth+1)
-		quoted := !validJSName(name)
-		if quoted {
-			s.WriteByte('\'')
-		}
 		if readonly {
 			s.WriteString("readonly ")
 		}
-		s.WriteString(name)
-		if quoted {
-			s.WriteByte('\'')
-		}
+		s.WriteString(tsKey(name))
 
 		// Unwrap pointers locally: the AST is shared with the other writers
 		// when several formats run in one process, so never rewrite f.Type.

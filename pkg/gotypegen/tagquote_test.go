@@ -18,8 +18,17 @@ func TestQuoteTagValue(t *testing.T) {
 		`x"}; import os  # `: `"x\"}; import os  # "`,
 		"héllo":              `"héllo"`,
 	} {
-		if got := quoteTagValue(in); got != want {
-			t.Errorf("quoteTagValue(%q) = %s, want %s", in, got, want)
+		if got := quoteString(in, '"'); got != want {
+			t.Errorf("quoteString(%q) = %s, want %s", in, got, want)
+		}
+	}
+	for in, want := range map[string]string{
+		`a'b"c`:        `'a\'b"c'`,
+		`a\`:           `'a\\'`,
+		`x': evil() #`: `'x\': evil() #'`,
+	} {
+		if got := quoteString(in, '\''); got != want {
+			t.Errorf("quoteString(%q, ') = %s, want %s", in, got, want)
 		}
 	}
 }
@@ -37,7 +46,7 @@ func TestConfiguredFieldTagsQuoted(t *testing.T) {
 	if val != `x"}; evil()  # ` {
 		t.Fatalf("tag value read as %q", val)
 	}
-	if got, want := quoteTagValue(val), `"x\"}; evil()  # "`; got != want {
+	if got, want := quoteString(val, '"'), `"x\"}; evil()  # "`; got != want {
 		t.Errorf("quoted %s, want %s", got, want)
 	}
 }

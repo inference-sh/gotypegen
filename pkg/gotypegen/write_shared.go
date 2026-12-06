@@ -95,15 +95,16 @@ func (g *PackageGenerator) configuredFieldTags(field *ast.Field) map[string]stri
 	return out
 }
 
-// quoteTagValue is a struct tag's value as a double-quoted string literal
-// that reads the same in Python and TypeScript. A quote, a backslash or a
-// line break in the tag cannot end the literal.
-func quoteTagValue(val string) string {
+// quoteString is val as a string literal delimited by q (' or ") that
+// reads the same in Python and TypeScript. Every value that comes from a
+// struct tag (wire names, aliases, tag values) is written through it: a
+// quote, a backslash or a line break in the tag cannot end the literal.
+func quoteString(val string, q byte) string {
 	var b strings.Builder
-	b.WriteByte('"')
+	b.WriteByte(q)
 	for _, r := range val {
 		switch {
-		case r == '"' || r == '\\':
+		case r == rune(q) || r == '\\':
 			b.WriteByte('\\')
 			b.WriteRune(r)
 		case r < 0x20 || r == 0x7f:
@@ -112,6 +113,15 @@ func quoteTagValue(val string) string {
 			b.WriteRune(r)
 		}
 	}
-	b.WriteByte('"')
+	b.WriteByte(q)
 	return b.String()
+}
+
+// tsKey is name as a TypeScript property key: bare when it is an
+// identifier, a quoted string literal otherwise.
+func tsKey(name string) string {
+	if validJSName(name) {
+		return name
+	}
+	return quoteString(name, '\'')
 }
